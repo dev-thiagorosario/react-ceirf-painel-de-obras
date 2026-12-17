@@ -341,7 +341,7 @@
 }
 .investment-summary { animation-delay: 45ms; }
 .investment-panel { animation-delay: 90ms; }
-.stage-panel, .works-status { animation-delay: 135ms; }
+.stage-panel, .investment-works-status { animation-delay: 135ms; }
 .investment-panel { min-height: 0; }
 .force-panel .investment-panel-heading, .stage-panel .investment-panel-heading {
   display: flex;
@@ -379,7 +379,7 @@
 }
 @media (max-width:71.99rem) {
   .stage-panel { min-height: 26rem; }
-  .works-status { min-height: 25rem; }
+  .investment-works-status { min-height: 25rem; }
 
 }
 @media (prefers-reduced-motion: reduce) {
