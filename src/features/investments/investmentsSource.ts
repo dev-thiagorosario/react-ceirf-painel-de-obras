@@ -22,21 +22,14 @@ export interface InvestmentComparison {
   differenceBrl?: number | null
 }
 
-export interface FinancialPeriod {
-  /** Data de referência ISO (AAAA-MM-DD), sem horário. */
-  date: string
-  label: string
-  plannedAccumulatedBrl: number | null
-  actualAccumulatedBrl: number | null
-  plannedPeriodBrl?: number | null
-  actualPeriodBrl?: number | null
-  deviationBrl?: number | null
-  executionPercent?: number | null
-}
+export type Stage = InvestmentTotals & { label: string }
 
-export interface FinancialCurve {
-  /** Períodos consolidados por data, em ordem cronológica crescente. */
-  periods: readonly FinancialPeriod[]
+export type WorkStatus = 'INAUGURADA' | 'EM EXECUÇÃO' | 'CONCLUÍDA' | 'ENTREGUE'
+  | 'PENDÊNCIA' | 'SUPRIMIDA' | 'CT. RESCINDIDO' | 'Sem informação'
+
+export interface StatusDistribution {
+  total: number
+  rows: readonly { label: WorkStatus; count: number; share: number }[]
 }
 
 export interface InvestmentsData {
@@ -46,11 +39,25 @@ export interface InvestmentsData {
     dimension: 'contract' | 'work' | 'record'
     records: readonly InvestmentComparison[]
   }
-  financialCurve?: FinancialCurve
+  stages: readonly Stage[]
+  works: StatusDistribution
 }
 
 // A fonte adapta o transporte oficial a este modelo, com valores em reais e agregações da origem.
 export interface InvestmentsSource {
   mode: 'demo' | 'official'
-  load(signal: AbortSignal): Promise<InvestmentsData>
+  distribution(signal: AbortSignal): Promise<InvestmentsData['byForce']>
+  totals: ScopedLoader<InvestmentTotals>
+  comparison: ScopedLoader<InvestmentsData['comparison']>
+  stages: ScopedLoader<InvestmentsData['stages']>
+  works: ScopedLoader<StatusDistribution>
+}
+
+export type Scope = ForceId | null
+
+export type ScopedLoader<T> = (force: Scope, signal: AbortSignal) => Promise<T | undefined>
+
+export interface ForceSelection {
+  selected: Scope
+  onSelect: (force: Scope) => void
 }

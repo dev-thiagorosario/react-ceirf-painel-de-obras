@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/features/investments/investments.css"
+        ],
+        "createdAt": "2026-12-17T02:34:21.259Z",
+        "reason": "Requisito 9.3 do usuário: indicador lateral institucional na linha selecionada da tabela de forças."
+      }
+    ]
+  }
+}
