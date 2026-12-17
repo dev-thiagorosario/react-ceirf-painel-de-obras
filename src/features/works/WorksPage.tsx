@@ -14,7 +14,12 @@ import './works.css'
 const initialQuery: WorksQuery = { filters: {}, search: '', sort: { field: 'item', direction: 'asc' }, page: 1, pageSize: 24 }
 
 export function WorksPage({ source }: { source: WorksSource }) {
-  const [query, setQuery] = useState(initialQuery)
+  const [query, setQuery] = useState<WorksQuery>(() => {
+    const status = window.history.state?.worksStatus
+    return status === 'Em execução' || status === 'Inaugurada'
+      ? { ...initialQuery, filters: { status } }
+      : initialQuery
+  })
   const [selectedWork, setSelectedWork] = useState<Work>()
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
