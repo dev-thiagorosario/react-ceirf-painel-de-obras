@@ -27,7 +27,7 @@ export function WorkStatusChart({ query }: { query: Query<StatusDistribution> })
   })
 
   return (
-    <section className="investment-panel works-status" aria-labelledby="works-heading">
+    <section className="investment-panel investment-works-status" aria-labelledby="works-heading">
       <header className="investment-panel-heading"><h2 id="works-heading">Situação das obras</h2></header>
       {data && data.total > 0 ? (
         <div className="status-content">
