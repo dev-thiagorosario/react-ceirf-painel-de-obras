@@ -1,0 +1,123 @@
+.cotec { display: contents; }
+
+.cotec button, .cotec a {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 44px;
+  border: none;
+  background: none;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  transition: transform var(--motion-fast) var(--motion-ease), background-color var(--motion-fast);
+}
+
+.cotec .cotec-trigger {
+  padding: 0 .65rem;
+  gap: .45rem;
+  border-radius: var(--radius-control);
+  color: var(--overview-muted);
+}
+.cotec-trigger img { width: 3rem; height: auto; }
+.cotec-trigger strong { color: var(--overview-ink); }
+.cotec-trigger svg { width: 1.25rem; }
+.cotec-trigger:is(:hover,:focus-visible) { background: transparent; }
+
+.cotec-trigger:is(:hover,:focus-visible,[aria-expanded=true]) svg { color: var(--overview-gold); }
+
+.cotec-layer {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  justify-self: end;
+  width: min(24rem, 100%);
+  align-self: center;
+  z-index: 1;
+  max-height: 85dvh;
+  display: flex;
+  flex-direction: column;
+  transform-origin: bottom right;
+  transition: opacity 160ms, transform 210ms var(--motion-ease);
+}
+
+.cotec-layer[inert] {
+  transition-property: opacity, transform, visibility;
+  transition-duration: 160ms, 210ms, 210ms;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(10px, 8px) scale(.97);
+}
+
+.cotec-card {
+  padding: 1.25rem;
+  background: linear-gradient(125deg, #142f43fa, #091927fc);
+  color: var(--overview-ink);
+  border: 1px solid #88b6d15c;
+  border-radius: var(--radius-panel);
+  box-shadow: 0 10px 32px #02091242;
+  overflow: auto;
+  max-height: calc(100dvh - 7rem);
+}
+
+.cotec-card h2 { font-size: 1.2rem; font-weight: 650; }
+.cotec-card small { color: var(--overview-muted); }
+.cotec-card p { margin-block: 1rem; font-size: .93rem; }
+.cotec-card .cotec-close { float: right; justify-content: center; width: 44px; font-size: 1.5rem; }
+.cotec-panel :is(a, button:not(.cotec-close)) {
+  width: 100%;
+  padding: .7rem .35rem;
+  border-top: 1px solid var(--overview-line);
+  text-align: left;
+}
+
+.cotec-panel svg { color: #9adbea; }
+.cotec-panel button:last-child, .cotec-panel button:last-child svg { color: var(--overview-gold); }
+.cotec :is(a,button):is(:hover,:focus-visible) { background-color: #8ccfea1a; }
+@media (hover: hover) {
+  .cotec-trigger:hover { transform: translateY(-2px) scale(1.015); }
+}
+.cotec :is(a,button):active { transform: scale(.98); }
+
+.cotec-tour {
+  position: fixed;
+  margin: 0;
+  inset: auto auto 2vh 4vw;
+  width: min(26rem, 43vw);
+  max-width: none;
+  max-height: 85dvh;
+}
+.cotec-tour::backdrop { background: #03101c55; }
+@media (min-width: 43.01rem) {
+  .cotec-tour[data-step="0"] { left: auto; right: 4vw; }
+}
+.cotec-tour[data-step="2"] { top: 3vh; bottom: auto; }
+.cotec-tour footer { display: flex; justify-content: space-between; flex-wrap: wrap; }
+.cotec-tour footer button { font-size: var(--text-xs); border-radius: var(--radius-control); }
+.cotec-tour footer button:last-child { background: var(--overview-gold); color: var(--overview-ground); padding-inline: .75rem; }
+.overview .cotec-highlight { position: relative; scroll-margin-block: .6rem; }
+.cotec-highlight::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 2px solid var(--overview-gold);
+  pointer-events: none;
+  animation: cotec-focus 200ms ease-out;
+}
+@keyframes cotec-focus { from { opacity: 0; } }
+
+@media (max-width: 58rem) {
+  .cotec-trigger strong { display: block; }
+  .cotec .cotec-trigger { padding: 0; font-size: .78rem; }
+  .overview-layout:has(.cotec-tour) { padding-bottom: 50dvh; }
+  .overview .cotec-tour { inset: auto 3vw 2dvh; width: 94vw; max-height: 48dvh; padding: .9rem; }
+  .overview .cotec-tour[data-step="1"] { top: auto; }
+  .overview .cotec-tour[data-step="2"] { top: 2dvh; bottom: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-title, .cotec-layer[inert], .cotec *, .cotec-trigger svg, .cotec .cotec-trigger, .cotec-highlight::after {
+    transition: none;
+    animation: none;
+  }
+  .cotec :is(button,a):is(:hover,:active) { transform: none; }
+}
