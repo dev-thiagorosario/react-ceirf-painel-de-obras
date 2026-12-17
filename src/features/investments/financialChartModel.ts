@@ -6,7 +6,7 @@ export interface FinancialPoint {
   details?: readonly { label: string; value: string }[]
 }
 
-export function financialAxis(points: readonly FinancialPoint[]) {
+export function financialAxis(points: readonly Pick<FinancialPoint, "amounts">[]) {
   let minimum = 0
   let maximum = 0
 
@@ -26,7 +26,8 @@ export function financialAxis(points: readonly FinancialPoint[]) {
   const first = Math.floor(minimum / step)
   const last = Math.ceil(maximum / step)
   const ticks = Array.from({ length: last - first + 1 }, (_, index) =>
-    Number(((first + index) * step).toPrecision(12)))
+    Number(((first + index) * step).toPrecision(12)),
+  )
 
   return { ticks, minimum: ticks[0], maximum: ticks[ticks.length - 1] }
 }
@@ -46,24 +47,23 @@ export function lineSegments(values: readonly (readonly [number, number] | null)
 }
 
 export function trace(points: readonly (readonly [number, number])[]) {
-  return points.map(([x, y], index) =>
-    `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
+  return points.map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ')
 }
 
 export function chartBounds(width: number) {
-  return { left: width < 440 ? 57 : 72, right: Math.max(100, width) - (width < 440 ? 40 : 52) }
+  return { left: width < 440 ? 73 : 90, right: Math.max(100, width) - (width < 440 ? 24 : 38) }
 }
 
 export function horizontalPosition(points: readonly FinancialPoint[], position: number, width: number) {
   const { left, right } = chartBounds(width)
   const first = points[0].position
   const last = points[points.length - 1].position
-  return first === last ? (left + right) / 2 : left + (position - first) / (last - first) * (right - left)
+  return first === last ? (left + right) / 2 : left + ((position - first) / (last - first)) * (right - left)
 }
 
 export function visibleTickLabels(points: readonly FinancialPoint[], x: readonly number[], width: number) {
-  const spacing = width < 440 ? 76 : 112
-  const limit = width < 440 ? 10 : 15
+  const spacing = 62
+  const limit = width < 440 ? 8 : 14
   const labels: (string | null)[] = points.map(() => null)
   const last = points.length - 1
   let previous = -Infinity
@@ -71,7 +71,8 @@ export function visibleTickLabels(points: readonly FinancialPoint[], x: readonly
   for (const [index, point] of points.entries()) {
     if (x[index] - previous < spacing || (index > 0 && index < last && x[last] - x[index] < spacing)) continue
     previous = x[index]
-    labels[index] = point.label.length > limit ? point.label.slice(0, limit - 1) + '…' : point.label
+    const label = point.label.replace(/^Contrato +(?=\d)/i, '')
+    labels[index] = label.length > limit ? '…' + label.slice(1 - limit) : label
   }
   return labels
 }

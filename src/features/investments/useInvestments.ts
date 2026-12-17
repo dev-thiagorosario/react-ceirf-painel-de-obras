@@ -1,35 +1,54 @@
-import { useEffect, useState } from 'react'
-import type { InvestmentsData, InvestmentsSource } from './investmentsSource'
+import { useCallback, useEffect, useState } from 'react'
+import type { InvestmentsSource, Scope, ScopedLoader } from './investmentsSource'
 
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'error' }
-  | { status: 'ready'; data: InvestmentsData }
+export type Query<T> = {
+  data?: T
+  status: 'loading' | 'ready' | 'error' | 'unavailable'
+  retry: () => void
+}
 
-export function useInvestments(source: InvestmentsSource) {
+function useQuery<T>(load?: ScopedLoader<T>, force: Scope = null): Query<T> {
   const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ source: InvestmentsSource; attempt: number; state: LoadState }>()
+  const [result, setResult] = useState<{
+    load: ScopedLoader<T>
+    attempt: number
+    force: Scope
+    data?: T
+    status: Query<T>['status']
+  }>()
 
   useEffect(() => {
+    if (!load) return
     const controller = new AbortController()
-
-    async function load() {
-      let state: LoadState
+    const { signal } = controller
+    const request = { load, force, attempt }
+    void Promise.resolve().then(async () => {
+      if (signal.aborted) return
       try {
-        state = { status: 'ready', data: await source.load(controller.signal) }
+        const data = await load(force, signal)
+        if (!signal.aborted) setResult({ ...request, data, status: data ? 'ready' : 'unavailable' })
       } catch {
-        state = { status: 'error' }
+        if (!signal.aborted) setResult({ ...request, status: 'error' })
       }
-      if (!controller.signal.aborted) setResult({ source, attempt, state })
-    }
-
-    void load()
+    })
     return () => controller.abort()
-  }, [source, attempt])
+  }, [load, force, attempt])
 
-  const state: LoadState = result?.source === source && result.attempt === attempt
-    ? result.state
-    : { status: 'loading' }
+  const retry = () => setAttempt((previous) => previous + 1)
+  if (!load) return { status: 'unavailable', retry }
+  if (result?.load !== load || result.force !== force || result.attempt !== attempt) {
+    return { status: 'loading', retry, data: result?.load === load ? result.data : undefined }
+  }
+  return { status: result.status, data: result.data, retry }
+}
 
-  return { state, retry: () => setAttempt((previous) => previous + 1) }
+export function useInvestments(source: InvestmentsSource, force: Scope) {
+  const distribution = useCallback((_: Scope, signal: AbortSignal) => source.distribution(signal), [source])
+  return {
+    totals: useQuery(source.totals, force),
+    comparison: useQuery(source.comparison, force),
+    stages: useQuery(source.stages, force),
+    works: useQuery(source.works, force),
+    distribution: useQuery(distribution),
+  }
 }

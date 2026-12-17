@@ -10,12 +10,10 @@ type FinancialLineChartProps = {
   axisLabel: string
   labels: readonly [string, string]
   points: readonly FinancialPoint[]
-  fill?: boolean
-  demo?: boolean
 }
 
 export function FinancialLineChart({
-  title, description, axisLabel, labels, points, fill = false, demo = false,
+  title, description, axisLabel, labels, points,
 }: FinancialLineChartProps) {
   const id = useId()
   const frame = useRef<HTMLDivElement>(null)
@@ -39,14 +37,22 @@ export function FinancialLineChart({
     return () => observer.disconnect()
   }, [hasData])
 
-  const capacity = Math.max(4, Math.floor((width - 96) / 51) + 1)
+  const [previous, setPrevious] = useState(points)
+  if (previous !== points) {
+    setPrevious(points)
+    setStart(0)
+    setSelected(0)
+    setHovered(null)
+  }
+  const capacity = Math.min(8, Math.max(3, Math.floor((width - 96) / 66) + 1))
   const lastStart = Math.max(0, points.length - capacity)
-  const first = Math.min(start, lastStart)
+  // Ao redimensionar, mantenha o contrato selecionado dentro da janela.
+  const first = Math.min(lastStart, Math.max(selected - capacity + 1, Math.min(start, selected)))
   const visible = points.slice(first, first + capacity)
   const last = first + visible.length - 1
   const focus = Math.max(first, Math.min(last, selected))
   const active = hovered != null && hovered >= first && hovered <= last ? hovered : focus
-  const point = points[active]
+  const point = points[focus]
   const amounts = point?.amounts.map((value) => formatValue(value))
   const focusedPoint = points[focus]
   const detailLabel = focusedPoint && `${focusedPoint.label}. ${labels[0]} ${formatValue(focusedPoint.amounts[0])}. ${labels[1]} ${formatValue(focusedPoint.amounts[1])}.`
@@ -55,8 +61,7 @@ export function FinancialLineChart({
     const next = Math.max(0, Math.min(points.length - 1, index))
     setHovered(null)
     setSelected(next)
-    if (next < first) setStart(next)
-    if (next > last) setStart(next - capacity + 1)
+    setStart(Math.max(next - capacity + 1, Math.min(first, next)))
   }
 
   function pan(index: number) {
@@ -67,6 +72,7 @@ export function FinancialLineChart({
   }
 
   function handleKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Escape') setHovered(null)
     const offsets = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageUp: -capacity, PageDown: capacity }
     const offset = offsets[event.key as keyof typeof offsets]
     if (typeof offset !== 'number' && event.key !== 'Home' && event.key !== 'End') return
@@ -91,7 +97,6 @@ export function FinancialLineChart({
     <section className="investment-panel financial-panel" aria-labelledby={`${id}-title`}>
       <header className="investment-panel-heading financial-heading">
         <div><h2 id={`${id}-title`}>{title}</h2><p>{description}</p></div>
-        {demo && <span className="financial-demo"><Icon name="info" size={15} /> Série demonstrativa</span>}
       </header>
       {hasData ? (
         <>
@@ -108,28 +113,38 @@ export function FinancialLineChart({
             aria-label={`Explorar ${axisLabel.toLowerCase()} de ${title}`}
             aria-valuemin={1} aria-valuemax={points.length} aria-valuenow={focus + 1}
             aria-valuetext={detailLabel}
-            aria-controls={`${id}-detail`} aria-describedby={`${id}-keys`}
+            aria-controls={`${id}-detail`} aria-describedby={`${id}-keys ${id}-detail`}
             onKeyDown={handleKey} onFocus={() => setHovered(null)}
             onPointerMove={(event) => {
               if (event.pointerType === 'mouse' && width) setHovered(indexAt(event.clientX, event.currentTarget))
             }}
             onPointerLeave={() => setHovered(null)}
             onClick={(event) => { if (width) select(indexAt(event.clientX, event.currentTarget)) }}>
-            {width > 0 && <FinancialPlot width={width} height={height} points={visible} active={active - first}
-              axis={axis} emphasis={emphasis} fill={fill} />}
+            {width > 0 && <FinancialPlot width={width} height={height} points={visible} active={focus - first}
+              axis={axis} emphasis={emphasis} />}
+            {hovered != null && active !== focus && (
+              <div className="contract-tip" role="tooltip" style={{
+                left: Math.max(0, Math.min(width - 210, horizontalPosition(visible, points[active].position, width) - 105)),
+              }}>
+                <strong>{points[active].label}</strong>
+                {labels.map((label, i) => <div key={label}>{label} {formatValue(points[active].amounts[i])}</div>)}
+              </div>
+            )}
           </div>
           <p id={`${id}-keys`} className="visually-hidden">Use as setas para explorar os valores, Home e End para ir aos extremos.</p>
-          {width > 0 && lastStart > 0 && (
+          {width > 0 && (
             <div className="financial-navigation">
               <span>{axisLabel} <strong>{first + 1}–{last + 1}</strong> de {points.length}</span>
-              <button type="button" aria-label="Deslocar gráfico para a esquerda" disabled={first === 0}
-                onClick={() => pan(first - Math.max(1, capacity - 1))}><Icon name="chevron" size={16} /></button>
-              <input type="range" min={0} max={lastStart} value={first}
-                aria-label={`Deslocar janela de ${axisLabel.toLowerCase()}`}
-                aria-valuetext={`Mostrando ${first + 1} a ${last + 1} de ${points.length}`}
-                onChange={(event) => pan(event.currentTarget.valueAsNumber)} />
-              <button type="button" aria-label="Deslocar gráfico para a direita" disabled={first === lastStart}
-                onClick={() => pan(first + Math.max(1, capacity - 1))}><Icon name="chevron" size={16} /></button>
+              {lastStart > 0 && <>
+                <button type="button" aria-label="Deslocar gráfico para a esquerda" disabled={first === 0}
+                  onClick={() => pan(first - Math.max(1, capacity - 1))}><Icon name="chevron" size={16} /></button>
+                <input type="range" min={0} max={lastStart} value={first}
+                  aria-label={`Deslocar janela de ${axisLabel.toLowerCase()}`}
+                  aria-valuetext={`Mostrando ${first + 1} a ${last + 1} de ${points.length}`}
+                  onChange={(event) => pan(event.currentTarget.valueAsNumber)} />
+                <button type="button" aria-label="Deslocar gráfico para a direita" disabled={first === lastStart}
+                  onClick={() => pan(first + Math.max(1, capacity - 1))}><Icon name="chevron" size={16} /></button>
+              </>}
             </div>
           )}
           <div id={`${id}-detail`} className="financial-detail">
