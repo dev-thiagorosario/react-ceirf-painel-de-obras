@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import logo from '../../assets/logo-sspba-160.webp'
 import { Icon } from '../../components/Icon'
-import { DashboardNav } from '../overview/DashboardNav'
+import { ConsultationHeader } from '../ConsultationHeader'
 import { SurveyBackdrop } from '../overview/SurveyBackdrop'
 import { RequestDetails } from './RequestDetails'
 import { RequestFilters } from './RequestFilters'
@@ -56,23 +55,12 @@ export function RequestsPage({ source }: { source: RequestsSource }) {
   return (
     <div className="overview requests" id="pleitos" ref={root}>
       <SurveyBackdrop />
-      <div className="overview-layout requests-layout">
-        <div className="overview-identity">
-          <img src={logo} alt="Brasão oficial da SSP da Bahia" width="64" height="64" />
-          <p><strong>Secretaria da Segurança Pública</strong><span>Estado da Bahia · CEIRF</span></p>
-        </div>
-        {document.fullscreenEnabled && (
-          <button type="button" className="fullscreen-button" onClick={toggleFullscreen}
-            aria-label={fullscreen ? 'Sair da tela cheia' : 'Apresentar em tela cheia'}>
-            <Icon name={fullscreen ? 'contract' : 'expand'} size={18} />
-            <span>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</span>
-          </button>
-        )}
+      <div className="requests-layout">
+        <ConsultationHeader fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
         <div className="request-page-title">
           <h1>Pleitos</h1>
           <p>Consulta de demandas e informações técnicas</p>
         </div>
-        <DashboardNav />
         <div className="request-workspace">
           <div className="request-toolbar">
             <RequestFilters filters={query.filters} search={query.search} options={options}

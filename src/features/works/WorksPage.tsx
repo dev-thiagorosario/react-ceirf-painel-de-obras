@@ -1,7 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import logo from '../../assets/logo-sspba-160.webp'
 import { Icon } from '../../components/Icon'
-import { DashboardNav } from '../overview/DashboardNav'
+import { ConsultationHeader } from '../ConsultationHeader'
 import { SurveyBackdrop } from '../overview/SurveyBackdrop'
 import { TerritoryMap } from './TerritoryMap'
 import { WorkFilters } from './WorkFilters'
@@ -78,13 +77,7 @@ export function WorksPage({ source }: { source: WorksSource }) {
     <div className="overview works" id="obras" ref={panel}>
       <SurveyBackdrop />
       <div className="works-layout">
-        <header className="works-header">
-          <div className="overview-identity">
-            <img src={logo} alt="Brasão oficial da SSP da Bahia" width="48" height="48" />
-            <p><strong>Painel de Obras</strong><span>SSP Bahia · CEIRF</span></p>
-          </div>
-          <DashboardNav />
-        </header>
+        <ConsultationHeader fullscreen={fullscreen} toggleFullscreen={toggleFullscreen} />
         <div className="works-title">
           <div>
             <h1>Obras</h1>
@@ -92,13 +85,6 @@ export function WorksPage({ source }: { source: WorksSource }) {
           </div>
           <div className="works-title-actions">
             {source.mode === 'demo' && <p className="overview-demo"><Icon name="info" size={16} /> Dados demonstrativos</p>}
-            {document.fullscreenEnabled && (
-              <button className="fullscreen-button" type="button" onClick={toggleFullscreen}
-                aria-label={fullscreen ? 'Sair da tela cheia' : 'Apresentar em tela cheia'}>
-                <Icon name={fullscreen ? 'contract' : 'expand'} size={17} />
-                <span>{fullscreen ? 'Sair da tela cheia' : 'Tela cheia'}</span>
-              </button>
-            )}
           </div>
           {fullscreenError && <p className="overview-status" role="status">O navegador não conseguiu alterar a tela cheia.</p>}
         </div>
