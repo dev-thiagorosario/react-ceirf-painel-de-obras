@@ -393,3 +393,4 @@
 @media (min-width:72rem) and (max-height:760px) {
   .investments-layout { height:auto; }
 }
+.investment-summary .coverage { display:block; font-size:.75rem; color:var(--overview-gold); }

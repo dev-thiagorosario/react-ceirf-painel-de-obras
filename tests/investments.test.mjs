@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { demoInvestmentsSource as source } from '../src/features/investments/demoInvestmentsSource.ts'
+import { demoInvestmentsSource as source } from './demoInvestmentsSource.ts'
 
 const signal = new AbortController().signal
 const distribution = await source.distribution(signal)

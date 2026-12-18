@@ -40,8 +40,9 @@ export function FinancialLineChart({
   const [previous, setPrevious] = useState(points)
   if (previous !== points) {
     setPrevious(points)
+    const retained = points.findIndex(point => point.id === previous[selected]?.id)
     setStart(0)
-    setSelected(0)
+    setSelected(Math.max(0, retained))
     setHovered(null)
   }
   const capacity = Math.min(8, Math.max(3, Math.floor((width - 96) / 66) + 1))

@@ -4,11 +4,11 @@ import { OverviewPage } from './features/overview/OverviewPage'
 import { demoOverviewSource } from './features/overview/demoOverviewSource'
 
 const Investments = lazy(async () => {
-  const [{ InvestmentsPage }, { demoInvestmentsSource }] = await Promise.all([
+  const [{ InvestmentsPage }, { apiInvestmentsSource }] = await Promise.all([
     import('./features/investments/InvestmentsPage'),
-    import('./features/investments/demoInvestmentsSource'),
+    import('./features/investments/apiInvestmentsSource'),
   ])
-  return { default: () => <InvestmentsPage source={demoInvestmentsSource} /> }
+  return { default: () => <InvestmentsPage source={apiInvestmentsSource} /> }
 })
 
 const Works = lazy(async () => {

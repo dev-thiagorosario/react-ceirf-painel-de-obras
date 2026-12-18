@@ -24,7 +24,7 @@ export function ForceChart({
   return (
     <section className="investment-panel force-panel" aria-labelledby="force-heading">
       <header className="investment-panel-heading">
-        <h2 id="force-heading">Distribuição por força</h2>
+        <h2 id="force-heading">Distribuição por força · Geral</h2>
         {selected ? (
           <button type="button" onClick={() => onSelect(null)}>Limpar filtro</button>
         ) : <p>Selecione para filtrar</p>}
@@ -44,8 +44,11 @@ export function ForceChart({
           {forces.map(({ id, name, emblems, color }) => (
             <tr
               key={id}
-              onClick={() => onSelect(selected === id ? null : id)}
-              data-highlighted={selected === id || undefined}
+              onClick={() => {
+                const next = selected?.includes(id) ? selected.filter(value => value !== id) : [...(selected ?? []), id]
+                onSelect(next.length ? next : null)
+              }}
+              data-highlighted={selected?.includes(id) || undefined}
               style={{ '--force-accent': color } as CSSProperties}
             >
               <th scope="row">
@@ -53,7 +56,7 @@ export function ForceChart({
                   type="button"
                   className="force-button"
                   aria-label={`${id} — ${name}`}
-                  aria-pressed={selected === id}
+                  aria-pressed={selected?.includes(id) ?? false}
                 >
                   <span className="force-emblems" aria-hidden="true">
                     {emblems.map((emblem) => (

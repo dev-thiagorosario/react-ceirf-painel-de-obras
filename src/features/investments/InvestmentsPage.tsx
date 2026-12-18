@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { StageChart } from './StageChart'
-import { forces } from './forceIdentity'
 import { QueryStatus } from './QueryStatus'
 import logo from '../../assets/logo-sspba-160.webp'
 import { Icon } from '../../components/Icon'
@@ -18,9 +17,8 @@ import './financialCharts.css'
 export function InvestmentsPage({ source }: { source: InvestmentsSource }) {
   const [selected, onSelect] = useState<Scope>(null)
   const selection = { selected, onSelect }
-  const active = forces.find((force) => force.id === selected)
   const { totals, comparison, distribution, stages, works } = useInvestments(source, selected)
-  const updating = [totals, comparison, stages, works].some((query) => query.status === 'loading')
+  const updating = [...Object.values(totals), comparison, stages, works, distribution].some((query) => query.status === 'loading')
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
   const root = useRef<HTMLDivElement>(null)
@@ -73,22 +71,17 @@ export function InvestmentsPage({ source }: { source: InvestmentsSource }) {
             Indicadores <span>e Investimentos</span>
           </h1>
           <p className="investment-scope" role="status">
-            {active ? active.name + ' — ' + selected : 'Todas as forças'}
+            {selected?.join(' · ') ?? 'Todas as forças'}
           </p>
           {fullscreenError && <p role="alert">Tela cheia indisponível.</p>}
-          {source.mode === 'demo' && (
-            <p className="overview-demo">
-              <Icon name="info" size={16} /> Dados demonstrativos
-            </p>
-          )}
         </div>
 
         <span className="visually-hidden" role="status">
           {updating && 'Atualizando indicadores…'}
         </span>
-        <FinancialSummary query={totals} />
+        <FinancialSummary queries={totals} />
         <div className="investment-analysis">
-          {comparison.data ? (
+          {comparison.data?.records.length ? (
             <ComparisonChart comparison={comparison.data} />
           ) : (
             <section className="investment-panel financial-panel">
