@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { AppShell } from './components/AppShell'
 import { OverviewPage } from './features/overview/OverviewPage'
-import { demoOverviewSource } from './features/overview/demoOverviewSource'
+import { apiOverviewSource } from './features/overview/apiOverviewSource'
 
 const Investments = lazy(async () => {
   const [{ InvestmentsPage }, { apiInvestmentsSource }] = await Promise.all([
@@ -60,7 +60,7 @@ export default function App() {
         {page === '#indicadores' ? <Investments />
           : page === '#obras' ? <Works />
           : page === '#pleitos' ? <Requests />
-          : <OverviewPage source={demoOverviewSource} />}
+          : <OverviewPage source={apiOverviewSource} />}
       </Suspense>
     </AppShell>
   )

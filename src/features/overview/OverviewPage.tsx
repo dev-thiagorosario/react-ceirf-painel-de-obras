@@ -20,7 +20,7 @@ export function OverviewPage({ source }: { source: OverviewSource }) {
   const { state, retry } = useOverview(source, 'consolidated')
   const loading = state.status === 'loading'
   const indicators = state.status === 'ready' ? state.data.indicators : undefined
-  const unavailable = indicators && Object.values(indicators).every((value) => value == null)
+  const unavailable = indicators && Object.values(indicators).some((value) => value == null)
 
   useEffect(() => {
     function update() {
@@ -79,24 +79,22 @@ export function OverviewPage({ source }: { source: OverviewSource }) {
             <img src={cbm} alt="Corpo de Bombeiros Militar" />
             <img src={dpt} alt="Departamento de Polícia Técnica" />
           </div>
-          {source.mode === 'demo' && (
-            <p className="overview-demo"><Icon name="info" size={16} /> Dados demonstrativos</p>
-          )}
         </div>
 
         <div className="overview-data">
           <p className={unavailable || state.status === 'error' ? 'overview-status' : 'visually-hidden'} role="status">
             {state.status === 'error' ? 'Não foi possível carregar os indicadores.'
               : loading ? 'Carregando indicadores.'
-              : unavailable ? 'Nenhum indicador disponível.'
+              : unavailable ? 'Há indicadores indisponíveis.'
               : 'Indicadores carregados.'}
           </p>
-          {state.status === 'error' && (
+          {(unavailable || state.status === 'error') && (
             <button className="overview-retry" type="button" onClick={retry}>
               <Icon name="refresh" size={16} /> Tentar novamente
             </button>
           )}
-          <OverviewMetrics indicators={indicators} loading={loading} />
+          <OverviewMetrics formatted={state.status === 'ready' ? state.data.formatted : undefined}
+            partial={state.status === 'ready' && state.data.partial} indicators={indicators} loading={loading} />
           {fullscreenError && <p className="overview-status" role="status">O navegador não conseguiu alterar a tela cheia.</p>}
         </div>
 
