@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { useInlineFilters } from '../useInlineFilters'
 import { Icon } from '../../components/Icon'
 import { WorkForce } from './WorkForce'
-import { filterFields, type FilterField, type FilterOption, type Filters, type Work, type WorksResult } from './worksSource'
+import { filterFields, type FilterField, type FilterOption, type Filters, type WorksResult } from './worksSource'
 
 const fields = Object.keys(filterFields) as FilterField[]
 
@@ -36,7 +36,7 @@ export function WorkFilters({ filters, search, options, municipalities, onFilter
                 <option value="">Todos</option>
                 {value && !choices.some(option => option.value === value) && <option value={value}>{value}</option>}
                 {choices.map(option => <option key={option.value} value={option.value}>
-                  {field === 'force' ? `${option.value} · ${option.label}` : option.label}
+                  {option.label}
                 </option>)}
               </select>
               <Icon name="chevron" size={16} />
@@ -70,7 +70,7 @@ export function WorkFilters({ filters, search, options, municipalities, onFilter
             const label = entries(field).find(option => option.value === filters[field])?.label ?? filters[field]
             return <button key={field} type="button" className="works-chip" aria-label={`Remover filtro ${filterFields[field]}: ${label}`}
               onClick={() => onFilter(field, '')}>
-              {field === 'force' ? <WorkForce id={filters[field] as Work['force']} /> : label}<span aria-hidden="true">×</span>
+              {field === 'force' ? <WorkForce id={filters[field] ?? null} /> : label}<span aria-hidden="true">×</span>
             </button>
           })}
           <button type="button" className="works-text-button" onClick={onClear}>Limpar</button>

@@ -3,6 +3,7 @@ import type { Work } from './worksSource'
 
 export function WorkForce({ id }: { id: Work['force'] }) {
   const force = forces.find(entry => entry.id === id)
+  if (!force && id) return <span>{id}</span>
   if (!force) return <span className="works-missing" aria-label="Sem informação">—</span>
 
   return (

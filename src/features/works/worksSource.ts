@@ -2,18 +2,18 @@ import type { ForceId } from '../investments/investmentsSource'
 
 export type Work = {
   id: string
-  item: number
+  item: number | null
   contract: string | null
   biddingSei: string | null
   municipalityId: string | null
   municipality: string | null
-  force: ForceId | null
+  force: string | null
   status: string | null
   stage: string | null
   territory: string | null
-  currentBrl: number | null
-  paidBrl: number | null
-  balanceBrl: number | null
+  currentBrl: `${number}` | null
+  paidBrl: `${number}` | null
+  balanceBrl: `${number}` | null
 }
 
 export const filterFields = {
@@ -42,12 +42,12 @@ export type TerritorySummary = {
 export type WorksResult = {
   rows: Work[]
   count: number
+  lastPage: number
   options: Record<FilterField, FilterOption[]>
   municipalities: Partial<Record<string, TerritorySummary>>
   totals?: Pick<Work, 'currentBrl' | 'paidBrl' | 'balanceBrl'>
 }
 
 export interface WorksSource {
-  mode: 'demo' | 'api'
   load(query: WorksQuery, signal: AbortSignal): Promise<WorksResult>
 }

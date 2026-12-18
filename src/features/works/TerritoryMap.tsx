@@ -156,7 +156,7 @@ export function TerritoryMap({ shapes, failed, summaries, municipalityId, select
               <button className="works-control" type="button" aria-label="Restaurar vista da Bahia" onClick={() => setCamera(initial)}><Icon name="refresh" size={16} /></button>
             </div>
             <div className="works-map-key"><i /> Com obras no recorte</div>
-            {hover && !dragging && <div className="works-map-tooltip" role="tooltip">
+            {hover && summaries && !dragging && <div className="works-map-tooltip" role="tooltip">
               <strong>{hover.name}</strong><span>{hoverCount} {hoverCount === 1 ? 'obra' : 'obras'} no recorte</span>
             </div>}
           </>
@@ -168,7 +168,7 @@ export function TerritoryMap({ shapes, failed, summaries, municipalityId, select
       <div className="works-territory-detail" aria-live="polite">
         <div>
           <strong>{name ?? (selectedWork ? 'Município não informado' : 'Bahia')}</strong>
-          <p>{selectedWork ? `Obra ${selectedWork.item}` : name ? `${summary?.count ?? 0} ${summary?.count === 1 ? 'obra' : 'obras'} no município` : 'Selecione um município no mapa.'}
+          <p>{selectedWork ? `Obra ${selectedWork.item ?? 'sem item'}` : name && !summaries ? 'Contagem indisponível' : name ? `${summary?.count ?? 0} ${summary?.count === 1 ? 'obra' : 'obras'} no município` : 'Selecione um município no mapa.'}
             {(selectedWork?.territory ?? summary?.territory) && ` · ${selectedWork?.territory ?? summary?.territory}`}
           </p>
         </div>

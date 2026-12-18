@@ -12,11 +12,11 @@ const Investments = lazy(async () => {
 })
 
 const Works = lazy(async () => {
-  const [{ WorksPage }, { demoWorksSource }] = await Promise.all([
+  const [{ WorksPage }, { apiWorksSource }] = await Promise.all([
     import('./features/works/WorksPage'),
-    import('./features/works/demoWorksSource'),
+    import('./features/works/apiWorksSource'),
   ])
-  return { default: () => <WorksPage source={demoWorksSource} /> }
+  return { default: () => <WorksPage source={apiWorksSource} /> }
 })
 
 const Requests = lazy(async () => {
