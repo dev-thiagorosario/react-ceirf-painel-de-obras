@@ -20,11 +20,11 @@ const Works = lazy(async () => {
 })
 
 const Requests = lazy(async () => {
-  const [{ RequestsPage }, { demoRequestsSource }] = await Promise.all([
+  const [{ RequestsPage }, { apiRequestsSource }] = await Promise.all([
     import('./features/requests/RequestsPage'),
-    import('./features/requests/demoRequestsSource'),
+    import('./features/requests/apiRequestsSource'),
   ])
-  return { default: () => <RequestsPage source={demoRequestsSource} /> }
+  return { default: () => <RequestsPage source={apiRequestsSource} /> }
 })
 
 function subscribe(listener: () => void) {

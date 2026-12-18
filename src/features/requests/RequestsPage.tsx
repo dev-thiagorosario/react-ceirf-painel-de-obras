@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../../components/Icon'
 import { ConsultationHeader } from '../ConsultationHeader'
 import { SurveyBackdrop } from '../overview/SurveyBackdrop'
 import { RequestDetails } from './RequestDetails'
@@ -25,6 +24,8 @@ export function RequestsPage({ source }: { source: RequestsSource }) {
   const detailHeading = useRef<HTMLHeadingElement>(null)
   const { data, status, options, retry } = useRequests(source, query)
   const selected = data?.rows.find(row => row.id === selectedId) ?? data?.rows[0]
+
+  if (data && query.page > data.lastPage) setQuery({ ...query, page: data.lastPage })
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement === root.current)
@@ -67,7 +68,6 @@ export function RequestsPage({ source }: { source: RequestsSource }) {
               onSearch={search => changeQuery(previous => ({ ...previous, search, page: 1 }))}
               onFilters={filters => changeQuery(previous => ({ ...previous, filters, page: 1 }))}
               onClear={clear} />
-            {source.mode === 'demo' && <p className="overview-demo"><Icon name="info" size={16} /> Dados demonstrativos</p>}
           </div>
           {fullscreenError && <p className="overview-status" role="status">O navegador não conseguiu alterar a tela cheia.</p>}
           <div className="request-panels">

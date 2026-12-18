@@ -28,7 +28,7 @@ export function RequestsTable({ query, data, status, selectedId, onSelect, onSor
   const [tooltipDismissed, setTooltipDismissed] = useState(false)
   const { sort, page, pageSize } = query
   const count = data?.count ?? 0
-  const pages = Math.max(1, Math.ceil(count / pageSize))
+  const pages = data?.lastPage ?? 1
 
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0
@@ -95,7 +95,7 @@ export function RequestsTable({ query, data, status, selectedId, onSelect, onSor
         <div>
           <button className="request-control" type="button" aria-label="Página anterior" disabled={page <= 1 || status !== 'ready'}
             onClick={() => onPage(page - 1)}>‹</button>
-          <span aria-label={`Página ${page} de ${pages}`}>{page} / {pages}</span>
+          {data ? <span aria-label={`Página ${page} de ${pages}`}>{page} / {pages}</span> : <span>—</span>}
           <button className="request-control" type="button" aria-label="Próxima página" disabled={page >= pages || status !== 'ready'}
             onClick={() => onPage(page + 1)}>›</button>
         </div>
