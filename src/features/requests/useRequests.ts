@@ -29,8 +29,11 @@ export function useRequests(source: RequestsSource, query: RequestsQuery) {
       }
     }
 
-    void load()
-    return () => controller.abort()
+    const timer = window.setTimeout(load, query.search.trim() ? 320 : 0)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [source, query, attempt])
 
   const current = response?.source === source && response.query === query && response.attempt === attempt

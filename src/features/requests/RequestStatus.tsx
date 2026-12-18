@@ -17,7 +17,7 @@ export function MissingValue({ compact = false }: { compact?: boolean }) {
 
 export function RequestStatus({ value, environmental = false }: { value: string | null; environmental?: boolean }) {
   if (!value) return <MissingValue />
-  return <span className="request-status" data-tone={environmental && value === 'ILA e Outorga' ? 'reference' : tones[value] ?? 'neutral'}>
+  return <span className="request-status" data-tone={environmental && value.toUpperCase() === 'ILA E OUTORGA' ? 'reference' : tones[value[0].toUpperCase() + value.slice(1).toLowerCase()] ?? 'neutral'}>
     {value}
   </span>
 }

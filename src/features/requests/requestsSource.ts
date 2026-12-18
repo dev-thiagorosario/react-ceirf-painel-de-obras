@@ -10,7 +10,7 @@ export type RequestRecord = {
   terrain: string | null
   land: string | null
   environmental: string | null
-  estimatedBrl: number | null
+  estimatedBrl: `${number}` | null
 }
 
 export const filterFields = {
@@ -38,10 +38,10 @@ export type RequestsQuery = {
 export type RequestsResult = {
   rows: readonly RequestRecord[]
   count: number
+  lastPage: number
   options: Record<FilterField, readonly { value: string; label: string }[]>
 }
 
 export interface RequestsSource {
-  mode: 'demo' | 'api'
   load(query: RequestsQuery, signal: AbortSignal): Promise<RequestsResult>
 }

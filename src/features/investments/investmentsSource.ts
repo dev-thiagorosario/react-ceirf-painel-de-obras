@@ -22,10 +22,11 @@ export interface InvestmentComparison {
   differenceBrl?: number | null
 }
 
-export type Stage = InvestmentTotals & { label: string }
+export type Stage = InvestmentTotals & { label: string; formatted: Partial<Record<keyof InvestmentTotals, string>> }
+export type FinancialMetric = { value: number; formatted: string; partial: boolean }
 
 export type WorkStatus = 'INAUGURADA' | 'EM EXECUÇÃO' | 'CONCLUÍDA' | 'ENTREGUE'
-  | 'PENDÊNCIA' | 'SUPRIMIDA' | 'CT. RESCINDIDO' | 'Sem informação'
+  | 'PENDÊNCIA' | 'SUPRIMIDA' | 'CT. RESCINDIDO' | 'SEM INFORMAÇÃO'
 
 export interface StatusDistribution {
   total: number
@@ -45,15 +46,14 @@ export interface InvestmentsData {
 
 // A fonte adapta o transporte oficial a este modelo, com valores em reais e agregações da origem.
 export interface InvestmentsSource {
-  mode: 'demo' | 'official'
   distribution(signal: AbortSignal): Promise<InvestmentsData['byForce']>
-  totals: ScopedLoader<InvestmentTotals>
+  totals: Record<keyof InvestmentTotals, ScopedLoader<FinancialMetric>>
   comparison: ScopedLoader<InvestmentsData['comparison']>
   stages: ScopedLoader<InvestmentsData['stages']>
   works: ScopedLoader<StatusDistribution>
 }
 
-export type Scope = ForceId | null
+export type Scope = readonly ForceId[] | null
 
 export type ScopedLoader<T> = (force: Scope, signal: AbortSignal) => Promise<T | undefined>
 

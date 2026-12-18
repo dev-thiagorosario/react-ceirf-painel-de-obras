@@ -26,8 +26,11 @@ export function useWorks(source: WorksSource, query: WorksQuery) {
         }))
       }
     }
-    void load()
-    return () => controller.abort()
+    const timer = window.setTimeout(load, query.search.trim() ? 320 : 0)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [source, query, attempt])
 
   const current = result?.source === source && result.query === query && result.attempt === attempt

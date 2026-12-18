@@ -195,8 +195,8 @@
 .works-paid { color: var(--works-accent); }
 .works-status { display: inline-flex; align-items: center; gap: .32rem; color: var(--works-cyan); }
 .works-status::before { content: ''; flex: none; inline-size: .36rem; block-size: .36rem; background: currentColor; border-radius: 50%; }
-.works-status[data-status="Inaugurada"] { color: var(--works-accent); }
-.works-status[data-status="Em execução"] { color: var(--overview-gold); }
+.works-status[data-status="INAUGURADA"] { color: var(--works-accent); }
+.works-status[data-status="EM EXECUÇÃO"] { color: var(--overview-gold); }
 .work-force { display: inline-flex; align-items: center; gap: .15rem; position: relative; vertical-align: middle; white-space: nowrap; }
 .work-force img { object-fit: contain; }
 .work-force > span:nth-last-child(2) { margin-inline-start: .2rem; }

@@ -7,7 +7,7 @@ import type { Query } from './useInvestments'
 const colors: Record<WorkStatus, string> = {
   INAUGURADA: 'var(--paid)', 'EM EXECUÇÃO': '#77abe1', CONCLUÍDA: '#a8d890',
   ENTREGUE: 'var(--analysis-cyan)', PENDÊNCIA: 'var(--overview-gold)', SUPRIMIDA: '#8397ab',
-  'CT. RESCINDIDO': '#e79891', 'Sem informação': '#d2d6da',
+  'CT. RESCINDIDO': '#e79891', 'SEM INFORMAÇÃO': '#d2d6da',
 }
 const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 2 })
 

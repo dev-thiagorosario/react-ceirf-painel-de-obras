@@ -23,6 +23,6 @@ export function ComparisonChart({ comparison }: { comparison: InvestmentsData['c
   })), [comparison.records])
 
   return <FinancialLineChart title="Valor inicial × Valor atual"
-    description={`Comparação por ${dimension}`}
+    description={`Comparação por ${dimension} · Todas as forças`}
     axisLabel={axisLabel} labels={labels} points={points} />
 }

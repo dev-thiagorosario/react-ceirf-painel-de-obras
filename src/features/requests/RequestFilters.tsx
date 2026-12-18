@@ -32,7 +32,7 @@ export function RequestFilters({ search, filters, options, onSearch, onFilters, 
               <option value="">Todos</option>
               {value && !choices.some(option => option.value === value) && <option value={value}>{value}</option>}
               {choices.map(option => <option key={option.value} value={option.value}>
-                {field === 'force' ? `${option.value} · ${option.label}` : option.label}
+                {option.label}
               </option>)}
             </select>
             <Icon name="chevron" size={16} />

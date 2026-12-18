@@ -16,7 +16,7 @@ const columns: { field: SortField; label: string; money?: boolean }[] = [
   { field: 'balanceBrl', label: 'Saldo', money: true },
 ]
 
-function Money({ value }: { value: number | null }) {
+function Money({ value }: { value: `${number}` | null }) {
   return value == null ? <Missing /> : moneyFormat.format(value)
 }
 
@@ -40,7 +40,7 @@ export function WorksTable({ query, data, status, selectedId, onPage, onSort, on
   const scrolling = useRef<HTMLDivElement>(null)
   const { sort, page, pageSize } = query
   const count = data?.count ?? 0
-  const pages = Math.max(1, Math.ceil(count / pageSize))
+  const pages = data?.lastPage ?? 1
   useEffect(() => {
     if (scrolling.current) scrolling.current.scrollTop = 0
   }, [query])
@@ -71,7 +71,7 @@ export function WorksTable({ query, data, status, selectedId, onPage, onSort, on
               return (
                 <tr key={row.id} data-selected={selected} onClick={() => onSelect(row)}>
                   <td><button type="button" className="works-item" aria-pressed={selected}
-                    aria-label={`Selecionar obra ${row.item}`} onClick={event => { event.stopPropagation(); onSelect(row) }}>{row.item}</button></td>
+                    aria-label={`Selecionar obra ${row.item}`} onClick={event => { event.stopPropagation(); onSelect(row) }}>{row.item ?? '—'}</button></td>
                   <td>{row.contract ?? <Missing />}</td>
                   <td className="works-sei">{row.biddingSei ?? <Missing />}</td>
                   <td className="works-place">{row.municipality ?? <Missing />}</td>
@@ -106,7 +106,7 @@ export function WorksTable({ query, data, status, selectedId, onPage, onSort, on
         <div>
           <button className="works-control" type="button" aria-label="Página anterior" disabled={page <= 1 || status !== 'ready'}
             onClick={() => onPage(page - 1)}>‹</button>
-          <span aria-label={`Página ${page} de ${pages}`}>{page} / {pages}</span>
+          {data ? <span aria-label={`Página ${page} de ${pages}`}>{page} / {pages}</span> : <span>—</span>}
           <button className="works-control" type="button" aria-label="Próxima página" disabled={page >= pages || status !== 'ready'}
             onClick={() => onPage(page + 1)}>›</button>
         </div>

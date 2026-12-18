@@ -16,8 +16,13 @@ export function StageChart({ query }: { query: Query<readonly Stage[]> }) {
   const rows = query.data ?? []
   const selected = rows.find(row => row.label === selection) ?? rows[0]
 
-  const axis = financialAxis(rows.map(row => ({ amounts: [0, row.currentBrl] })))
-  const ratio = (amount: number) => amount / axis.maximum
+  const axis = financialAxis(rows.flatMap(row => [
+    { amounts: [row.paidBrl, row.balanceBrl] as const }, { amounts: [0, row.currentBrl] as const },
+  ]))
+  const ratio = (amount: number) => amount / (axis.maximum - axis.minimum)
+  const position = (amount: number) => ratio(amount - axis.minimum)
+  const bar = (value: number, start = 0) =>
+    `translateY(${-position(start) * 100}%) scaleY(${ratio(value)})`
 
   return (
     <section className="investment-panel stage-panel" aria-labelledby="stage-title">
@@ -28,22 +33,22 @@ export function StageChart({ query }: { query: Query<readonly Stage[]> }) {
       {selected ? <>
         <div className="stage-plot">
           {axis.ticks.map(value => (
-            <div aria-hidden="true" className="stage-rule" key={value} style={{ bottom: ratio(value) * 100 + '%' }}>
+            <div aria-hidden="true" className="stage-rule" key={value} style={{ bottom: position(value) * 100 + '%' }}>
               <span>{value ? formatValue(value, true, true) : 'R$ 0'}</span>
             </div>
           ))}
           {rows.map((row, index) => {
             const { label, currentBrl, paidBrl, balanceBrl } = row
-            const valid = currentBrl != null && paidBrl != null && balanceBrl != null && balanceBrl >= 0
+            const valid = currentBrl != null && paidBrl != null && balanceBrl != null
             return (
               <button key={label} type="button" aria-pressed={label === selected.label}
-                aria-label={[label, ...fields.map(([key, name]) => name + ' ' + formatValue(row[key]))].join(', ')}
+                aria-label={[label, ...fields.map(([key, name]) => name + ' ' + row.formatted[key])].join(', ')}
                 onMouseEnter={() => previewStage(label)} onMouseLeave={() => previewStage('')}
                 onFocus={() => previewStage(label)} onBlur={() => previewStage('')}
                 onClick={() => select(label)} onKeyDown={event => { if (event.key === 'Escape') previewStage('') }}>
                 {valid ? <span className="stage-bar" style={{ animationDelay: 100 + index * 22 + 'ms' }}>
-                  <span style={{ transform: `translateY(-${ratio(paidBrl) * 100}%) scaleY(${ratio(balanceBrl)})` }} />
-                  <span style={{ transform: 'scaleY(' + ratio(paidBrl) + ')' }} />
+                  <span style={{ transform: bar(balanceBrl, Math.sign(paidBrl) === Math.sign(balanceBrl) ? paidBrl : 0) }} />
+                  <span style={{ transform: bar(paidBrl) }} />
                 </span> : '—'}
                 <span className="stage-label">{label}</span>
                 <span className="stage-short">{label === 'Sem etapa' ? 'S/E' : label.replace('Etapa ', '')}</span>
@@ -51,7 +56,7 @@ export function StageChart({ query }: { query: Query<readonly Stage[]> }) {
                   <span className="stage-tip" role="tooltip">
                     <strong>{label}</strong>
                     {fields.map(([key, name]) => (
-                      <span key={key}>{name} <b>{formatValue(row[key])}</b></span>
+                      <span key={key}>{name} <b>{row.formatted[key]}</b></span>
                     ))}
                   </span>
                 )}
@@ -62,7 +67,7 @@ export function StageChart({ query }: { query: Query<readonly Stage[]> }) {
         <div className="stage-detail">
           <strong>{selected.label}</strong>
           <dl>{fields.map(([key, name]) => (
-            <div key={key}><dt>{name}</dt><dd>{formatValue(selected[key])}</dd></div>
+            <div key={key}><dt>{name}</dt><dd>{selected.formatted[key]}</dd></div>
           ))}</dl>
         </div>
       </> : <QueryStatus query={query} empty="Sem investimentos por etapa." />}

@@ -1,30 +1,30 @@
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react'
 import { AppShell } from './components/AppShell'
 import { OverviewPage } from './features/overview/OverviewPage'
-import { demoOverviewSource } from './features/overview/demoOverviewSource'
+import { apiOverviewSource } from './features/overview/apiOverviewSource'
 
 const Investments = lazy(async () => {
-  const [{ InvestmentsPage }, { demoInvestmentsSource }] = await Promise.all([
+  const [{ InvestmentsPage }, { apiInvestmentsSource }] = await Promise.all([
     import('./features/investments/InvestmentsPage'),
-    import('./features/investments/demoInvestmentsSource'),
+    import('./features/investments/apiInvestmentsSource'),
   ])
-  return { default: () => <InvestmentsPage source={demoInvestmentsSource} /> }
+  return { default: () => <InvestmentsPage source={apiInvestmentsSource} /> }
 })
 
 const Works = lazy(async () => {
-  const [{ WorksPage }, { demoWorksSource }] = await Promise.all([
+  const [{ WorksPage }, { apiWorksSource }] = await Promise.all([
     import('./features/works/WorksPage'),
-    import('./features/works/demoWorksSource'),
+    import('./features/works/apiWorksSource'),
   ])
-  return { default: () => <WorksPage source={demoWorksSource} /> }
+  return { default: () => <WorksPage source={apiWorksSource} /> }
 })
 
 const Requests = lazy(async () => {
-  const [{ RequestsPage }, { demoRequestsSource }] = await Promise.all([
+  const [{ RequestsPage }, { apiRequestsSource }] = await Promise.all([
     import('./features/requests/RequestsPage'),
-    import('./features/requests/demoRequestsSource'),
+    import('./features/requests/apiRequestsSource'),
   ])
-  return { default: () => <RequestsPage source={demoRequestsSource} /> }
+  return { default: () => <RequestsPage source={apiRequestsSource} /> }
 })
 
 function subscribe(listener: () => void) {
@@ -60,7 +60,7 @@ export default function App() {
         {page === '#indicadores' ? <Investments />
           : page === '#obras' ? <Works />
           : page === '#pleitos' ? <Requests />
-          : <OverviewPage source={demoOverviewSource} />}
+          : <OverviewPage source={apiOverviewSource} />}
       </Suspense>
     </AppShell>
   )

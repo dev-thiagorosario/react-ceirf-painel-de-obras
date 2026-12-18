@@ -1,4 +1,4 @@
-import type { ForceId, InvestmentsData, InvestmentsSource, Scope, WorkStatus } from './investmentsSource'
+import type { ForceId, InvestmentsData, InvestmentsSource, Scope, WorkStatus } from '../src/features/investments/investmentsSource'
 
 const stages = ['Etapa I', 'Etapa II', 'Etapa III', 'Etapa IV', 'Etapa V', 'Etapa VI', 'Etapa VII', 'Sem etapa']
 const statuses: WorkStatus[] = ['INAUGURADA', 'EM EXECUÇÃO', 'CONCLUÍDA', 'ENTREGUE',

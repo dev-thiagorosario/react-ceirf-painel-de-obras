@@ -1,10 +1,10 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Icon } from '../../components/Icon'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ConsultationHeader } from '../ConsultationHeader'
 import { SurveyBackdrop } from '../overview/SurveyBackdrop'
 import { TerritoryMap } from './TerritoryMap'
 import { WorkFilters } from './WorkFilters'
 import { WorksTable } from './WorksTable'
+import { cityKey } from './apiWorksSource'
 import { useMunicipalities } from './useMunicipalities'
 import { useWorks } from './useWorks'
 import type { FilterField, SortField, Work, WorksQuery, WorksSource } from './worksSource'
@@ -23,12 +23,13 @@ export function WorksPage({ source }: { source: WorksSource }) {
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
-  const deferredQuery = useDeferredValue(query)
-  const { data, previous, retry, status } = useWorks(source, deferredQuery)
+  const { data, previous, retry, status } = useWorks(source, query)
   const geography = useMunicipalities()
   const municipalityOptions = useMemo(() => (geography.shapes ?? [])
-    .map(({ id, name }) => ({ value: id, label: name }))
+    .map(({ name }) => ({ value: name, label: name }))
     .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR')), [geography.shapes])
+
+  if (data && query.page > data.lastPage) setQuery({ ...query, page: data.lastPage })
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement === panel.current)
@@ -70,8 +71,7 @@ export function WorksPage({ source }: { source: WorksSource }) {
     }))
   }
 
-  const updating = query !== deferredQuery
-  const filteredMunicipality = query.filters.municipalityId
+  const filteredMunicipality = query.filters.municipalityId && cityKey(query.filters.municipalityId)
 
   return (
     <div className="overview works" id="obras" ref={panel}>
@@ -83,12 +83,9 @@ export function WorksPage({ source }: { source: WorksSource }) {
             <h1>Obras</h1>
             <p>Consulta operacional, financeira e territorial</p>
           </div>
-          <div className="works-title-actions">
-            {source.mode === 'demo' && <p className="overview-demo"><Icon name="info" size={16} /> Dados demonstrativos</p>}
-          </div>
           {fullscreenError && <p className="overview-status" role="status">O navegador não conseguiu alterar a tela cheia.</p>}
         </div>
-        <WorkFilters filters={query.filters} search={query.search} options={previous?.options} municipalities={municipalityOptions}
+        <WorkFilters filters={query.filters} search={query.search} options={previous?.options} municipalities={previous?.options.municipalityId ?? municipalityOptions}
           onFilter={filter} onClear={clear} onSearch={search => {
             setSelectedWork(undefined)
             setQuery(previous => ({ ...previous, search, page: 1 }))
@@ -96,11 +93,11 @@ export function WorksPage({ source }: { source: WorksSource }) {
         <div className="works-workspace">
           <TerritoryMap shapes={geography.shapes} failed={geography.failed} retry={geography.retry}
             summaries={data?.municipalities} municipalityId={filteredMunicipality}
-            selectedWork={selectedWork} onSelect={id => filter('municipalityId', filteredMunicipality === id ? '' : id)} onRemove={() => {
+            selectedWork={selectedWork} onSelect={id => filter('municipalityId', filteredMunicipality === id ? '' : geography.shapes?.find(shape => shape.id === id)?.name ?? '')} onRemove={() => {
               if (selectedWork) setSelectedWork(undefined)
               else filter('municipalityId', '')
             }} />
-          <WorksTable query={query} data={updating ? undefined : data} status={updating ? 'loading' : status} retry={retry}
+          <WorksTable query={query} data={data} status={status} retry={retry}
             selectedId={selectedWork?.id} onSort={sort} onClear={clear}
             onPage={page => {
               setSelectedWork(undefined)

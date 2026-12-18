@@ -1,17 +1,13 @@
 # Indicadores e Investimentos
 
-A rota `#indicadores` injeta `demoInvestmentsSource` em `InvestmentsPage`. O aviso de dados demonstrativos depende do modo da fonte. Nenhum endpoint está conectado.
+A rota `#indicadores` injeta `apiInvestmentsSource` em `InvestmentsPage`. A distribuição e a comparação por contrato são consolidadas. Selecionar forças atualiza os cinco totais financeiros, as etapas e a situação das obras. PC-PM é independente. Limpar a seleção omite o filtro.
 
-## Recortes
+O comparativo mostra uma janela de até oito contratos na ordem recebida. As setas, Home, End e Page Up/Down permitem navegar. A seleção acompanha o identificador do contrato e volta ao primeiro se ele sair do conjunto. Etapa e situação são seleções locais. A legenda da rosca oferece os mesmos controles dos segmentos, inclusive para categorias com zero obras.
 
-A distribuição permanece consolidada. Cada linha alterna o recorte do painel. O botão Limpar filtro restaura o valor `null`. PC-PM tem registros próprios. Cada coluna usa uma escala independente. Valor investido corresponde ao pagamento, conforme a definição demonstrativa anterior.
+## Integração
 
-O comparativo mostra uma janela de até oito contratos na ordem recebida. As setas, Home, End e Page Up/Down permitem navegar. A seleção volta ao primeiro contrato na troca do conjunto. Etapa e situação são seleções locais. A legenda da rosca oferece os mesmos controles dos segmentos, inclusive para categorias com zero obras.
+O cliente em `src/features/api.ts` usa `VITE_API_URL`, com padrão `/api`. O servidor de desenvolvimento Vite encaminha esse prefixo para o Docker em `http://localhost:4200`. Em homologação e produção, encaminhe o mesmo prefixo na origem do frontend ou defina a URL da API no build e configure CORS no serviço.
 
-## Fonte de dados
+Os totais usam os decimais e textos formatados do Laravel. Cada indicador informa cobertura parcial conforme `meta.partial_coverage`. Etapas chegam como uma lista em `data`. A rosca usa `total_builds` e os percentuais de `statuses`. Os filtros são enviados como `force` ou `force[]`.
 
-Os sete recortes são montados uma vez no módulo demonstrativo a partir de 48 contratos sintéticos. Cada contrato pertence a uma força e uma etapa. O modelo usa centavos na montagem e reais na apresentação. As contagens operacionais representam somente obras, separadas dos pleitos.
-
-Para a integração, substituir a fonte injetada por um adaptador de InvestmentsSource. O Laravel deverá entregar distribuição, totais, contratos, etapas ordenadas com saldos conciliados e contagens com proporções de 0 a 1. Valores ausentes são representados por null. Não transportar a montagem das fixtures para o adaptador oficial.
-
-As consultas de useInvestments recebem AbortSignal e permitem nova tentativa por módulo. Durante a atualização, os gráficos preservam a última resposta da mesma fonte para interpolar os novos valores.
+O cache em memória dura 30 segundos por URL validada. As consultas cancelam ao mudar de recorte. Cada indicador permite nova tentativa independente. Execute `node --test tests/*.test.mjs` para testes locais e `node tests/live.mjs` para verificar as 15 rotas com Docker ativo.

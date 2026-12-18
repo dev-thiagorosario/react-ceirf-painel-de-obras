@@ -10,6 +10,8 @@ export type InstitutionId = 'pmba' | 'pcba' | 'cbmba' | 'dptba'
 export type OverviewScope = 'consolidated' | InstitutionId
 
 export interface OverviewData {
+  partial?: boolean
+  formatted?: string
   indicators: OverviewIndicators
   /** Deve vir da fonte somente quando as três situações forem mutuamente exclusivas. */
   worksTotal?: number
@@ -17,7 +19,6 @@ export interface OverviewData {
 
 // A implementação da fonte traduz o contrato de transporte para este modelo de apresentação.
 export interface OverviewSource {
-  mode: 'demo' | 'official'
   institutions?: readonly InstitutionId[]
   load(signal: AbortSignal, scope: OverviewScope): Promise<OverviewData>
 }
