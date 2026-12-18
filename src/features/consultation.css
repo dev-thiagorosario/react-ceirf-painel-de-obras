@@ -1,0 +1,18 @@
+.works-layout, .requests-layout {
+  padding-block-start: 1rem;
+  padding-inline: var(--overview-gutter);
+  max-inline-size: 141rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 72rem) {
+  .works-layout, .requests-layout { padding-block-start: clamp(.6rem, 1.35vh, 1.75rem); }
+}
+
+@media (min-width: 72rem) and (max-height: 820px) {
+  .works-layout, .requests-layout { padding-block-start: .5rem; }
+}
+
+@media (max-width: 37rem) {
+  .works-layout, .requests-layout { padding-inline: .85rem; }
+}
